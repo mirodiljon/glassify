@@ -1,0 +1,96 @@
+﻿GLASSIFY 2.0   /   Windows 10 va 11, x64   /   O‘zbekcha
+
+BIRINCHI ISHGA TUSHIRISH
+
+1. ZIP faylni to‘liq chiqaring. Glassify papkasini saqlab qoladigan joyga
+   ko‘chiring. Masalan, Hujjatlar papkasiga joylashing.
+2. Glassify.exe ni ikki marta bosing. O‘rnatgich yoki administrator huquqi
+   talab qilinmaydi. Oldingi Oqim ishlayotgan bo‘lsa, uni avval yoping.
+3. Sozlamalar tugmasini bosing. O‘zgartirishlar darhol saqlanadi.
+
+AVTOMATIK ISHGA TUSHISH
+
+Birinchi ochishda Glassify joriy Windows foydalanuvchisining avtostart
+ro‘yxatiga qo‘shiladi. Keyingi safar Windows hisobingizga kirganingizda
+yuqori va pastki panellar ishga tushadi. Katta oynani Ctrl + Alt + D bilan
+oching. EXE faylini arxiv ichidan ishga tushirmang.
+
+Buni o‘zgartirish uchun Glassify → Sozlamalar → Windows bilan ishga tushish
+tugmasini bosing. O‘chirish faqat Glassify yozuvini olib tashlaydi.
+Agar Windows avtostartni bloklagan bo‘lsa, Windows sozlamalaridagi avtomatik
+ishga tushuvchi ilovalar ro‘yxatida Glassify holatini tekshiring.
+
+TEZKOR TUGMALAR
+
+Ctrl + Alt + D         Asosiy panel
+Ctrl + Alt + Space     Ilova va fayl qidiruvi
+Ctrl + Alt + F         Fokus va vazifalar
+Esc                    Ochiq panelni yopish
+Enter                  Tanlangan ilovani ochish yoki vazifani saqlash
+Ctrl + V               Matn maydoniga qo‘yish
+
+Tugmalar boshqa dasturda ishlatilayotgan bo‘lsa, soat yonidagi Glassify
+belgisini o‘ng tugma bilan bosing. Menyudan kerakli panelni tanlang.
+Dastur asosiy monitorda ishlaydi. Windows vazifalar panelini yashirmaydi.
+
+SHISHA EFFEKTI
+
+• Sozlamalarda shaffoflikni o‘zgartiring. Fon xiraligini va panel o‘lchamini
+  tanlang. Animatsiyada Tez, Ravon, Sekin va O‘chiq variantlari mavjud.
+• Namunadagi ko‘rinish uchun Mavzular → Fonlar ni oching. Okean.jpg ni o‘ng
+  tugma bilan bosib, ish stoli foni sifatida tanlang. Yetti fon rasmi bor.
+• “Ish stoli fonidan foydalanish” tanlansa, Glassify fon rasmini xiralashtiradi.
+  Tanlanmasa, joriy mavzu rangi va naqshi ishlatiladi. Mavzuni almashtirish
+  ushbu tugmani o‘chiradi. Uni yana yoqish mumkin. Ochiq oynalar yozib olinmaydi.
+• “Doim yuqorida” ilova panellarini boshqa oynalar ustida saqlaydi. Yon vidjet
+  bosh oyna yopilganda soat, CPU, RAM va disk ko‘rsatkichlarini ko‘rsatadi.
+• Sokin rejimida yuqori chap tugma qoladi. Standart rejimga qaytish uchun
+  Glassify → Sokin → Standart ni bosing. O‘yin rejimi ixcham panel beradi.
+
+ILOVALAR, FOKUS VA MUSIQA
+
+Ilovalar bo‘limiga nom yozing. Natijalarni strelkalar, Page Up, Page Down
+yoki sichqoncha g‘ildiragi bilan ko‘ring. Ilovani pastki panelga qo‘shish
+yoki olish uchun uning belgisini o‘ng tugma bilan bosing. 8 tagacha joy bor.
+Fayllardan qidirish tugmasi Windows qidiruvini ochadi. Brauzer tugmasi
+standart brauzerda Google bosh sahifasini ochadi. 12 × 3 kabi ikki sonli
+misollarni qidiruv maydonining o‘zida hisoblash mumkin.
+
+Fokus bo‘limida vazifani yozib, Enter ni bosing. Vazifa ustiga bosish
+bajarilgan holatni o‘zgartiradi. Fokus davomiyligi 5–90 daqiqa oralig‘ida
+sozlanadi. Tanaffus 5 daqiqa, dam olish 15 daqiqa. Taymer panellar
+yopilganda ham ishlaydi. Glassifydan chiqish taymerni to‘xtatadi.
+
+Musiqa panelida papka tugmasidan MP3 yoki WAV fayllarini tanlang. Boshqa
+pleyer ishlayotgan bo‘lsa, mahalliy ijroni musiqa kartasidagi × bilan
+yoping. Shunda tugmalar tizim pleyeriga buyruq yuboradi. Tashqi pleyerdagi
+trek nomi va ijro holati o‘qilmaydi. Mahalliy ijro Windows kodeklariga bog‘liq.
+
+Boshqaruv bo‘limida ovoz va mos noutbuklarda ekran yorqinligini sozlash
+mumkin. Slayderni qo‘yib yuborganda o‘zgarish kuchga kiradi. Wi-Fi,
+Bluetooth, hotspot va ekran tugmalari Windows sozlamalarini ochadi.
+Quvvat amallari tasdiqdan keyin bajariladi. Qayta yuklash, hisobdan chiqish
+yoki kompyuterni o‘chirishdan avval hujjatlarni saqlang.
+
+MA’LUMOTLAR VA OLIB TASHLASH
+
+Sozlamalar, mahkamlangan ilovalar va vazifalar shu kompyuterda oddiy
+matnda saqlanadi. Fayl manzili %LOCALAPPDATA%\Glassify\prefs.json.
+Birinchi ishga tushishda Oqim 1.0 sozlamalari mavjud bo‘lsa, ular o‘qiladi,
+eski fayl o‘zgartirilmaydi. Shahar ham o‘tishi mumkin.
+
+Shahar tanlangan bo‘lsa, Open-Meteo xizmatiga shaharning taxminiy markaz
+koordinatalari yuboriladi. Ma’lumotlar taxminan 30 daqiqada bir yangilanadi,
+xatoda 5 daqiqadan keyin qayta so‘raladi. Ob-havo → O‘chirish so‘rovlarni
+to‘xtatadi. Kompyuterning GPS koordinatalari olinmaydi.
+Open-Meteo · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/
+
+Dasturdan chiqish uchun Sozlamalar → Glassifydan chiqish ni bosing.
+Olib tashlash uchun avval avtomatik ishga tushishni o‘chiring. Keyin
+Glassifydan chiqib, dastur papkasini olib tashlang. Shaxsiy sozlamalar
+va vazifalar ham kerak bo‘lmasa, prefs.json ni alohida o‘chirishingiz mumkin.
+
+Yig‘ilma raqamli imzolanmagan. Rust manba kodi Kod papkasida.
+Dastur Windows x64 uchun yig‘ildi. Mantiq va chizish sinovlari alohida
+muhitda o‘tdi. Haqiqiy Windows tizimida ishga tushirish va qurilma
+boshqaruvi tekshirilmagan.

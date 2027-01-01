@@ -1,0 +1,20 @@
+﻿Glassify 2.0  •  Sinov hisoboti
+
+Rust mantiqi va interfeys Linux x64 muhitida tekshirildi.
+Windows x64 uchun EXE alohida yig‘ildi. Haqiqiy Windows muhitida ilovaning ishga tushishi, tezligi va tizim integratsiyalari hali sinovdan o‘tmagan.
+
+test tests::calendar_check ... ok
+test tests::arithmetic ... ok
+test tests::focus_sequence ... ok
+test tests::login_command ... ok
+test tests::modes ... ok
+test tests::preferences_bounds ... ok
+test tests::prefs_migration ... ok
+test tests::search_and_pin ... ok
+test tests::settings_roundtrip ... ok
+test tests::smooth_curves ... ok
+test tests::typing_in_uzbek ... ok
+112 rendered panels, 1302 hit targets
+test tests::render_all_panels ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s

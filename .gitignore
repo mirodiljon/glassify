@@ -1,0 +1,22 @@
+# Rust yig'ilma natijalari
+/Kod/target/
+target/
+**/*.rs.bk
+
+# Windows yig'ilma fayllari
+*.exe
+*.pdb
+*.o
+*.obj
+
+# Preview natijalari (Linux)
+/Kod/*.png
+
+# Tizim fayllari
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Muharrirlar
+.vscode/
+.idea/
