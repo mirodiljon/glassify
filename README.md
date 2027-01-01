@@ -13,6 +13,8 @@
   <a href="https://github.com/mirodiljon/glassify/releases/latest"><b>⬇ Yuklab olish (Windows x64)</b></a>
 </p>
 
+![Glassify asosiy paneli](docs/ekran/asosiy.jpg)
+
 ---
 
 ## Bu nima?
@@ -48,9 +50,21 @@ tushishda Oqim sozlamalarini o‘qib oladi, eski faylni o‘zgartirmaydi.
 - **Rejimlar.** Standart, Sokin (faqat bitta tugma qoladi) va O‘yin (ixcham
   panel).
 - **Mavzular va 7 fon rasmi.** `Fonlar` papkasida ish stoli uchun tayyor
-  fonlar bor.
+  fonlar bor: Okean, Muz, Lavanda, Yalpiz, Atirgul, O‘rik va Grafit.
 
-![Glassify fon rasmlari](docs/fonlar.jpg)
+## Ko‘rinishlar
+
+| Ilovalar va qidiruv | Fokus va vazifalar |
+| --- | --- |
+| ![Ilovalar](docs/ekran/ilovalar.jpg) | ![Fokus va vazifalar](docs/ekran/fokus.jpg) |
+| **Boshqaruv markazi** | **Sozlamalar** |
+| ![Boshqaruv markazi](docs/ekran/boshqaruv.jpg) | ![Sozlamalar](docs/ekran/sozlamalar.jpg) |
+| **Mavzular** | **Musiqa** |
+| ![Mavzular](docs/ekran/mavzular.jpg) | ![Musiqa](docs/ekran/musiqa.jpg) |
+
+Rasmlar ilovaning o‘z chizish kodi (`Kod/src/preview.rs`) bilan namunaviy
+ma’lumotlarda chizilgan. Windows’dagi ko‘rinish ekran o‘lchami va sozlamalarga
+qarab biroz farq qilishi mumkin.
 
 ## Tezkor tugmalar
 
