@@ -107,6 +107,7 @@ Glassify yozuvini olib tashlaydi.
 
 - Sozlamalar, mahkamlangan ilovalar va vazifalar faqat shu kompyuterda,
   `%LOCALAPPDATA%\Glassify\prefs.json` faylida oddiy matn ko‘rinishida saqlanadi.
+  Yonida oldingi saqlashning zaxira nusxasi `prefs.bak` turadi.
 - Shahar tanlangan bo‘lsa, Open-Meteo xizmatiga faqat shahar markazining
   taxminiy koordinatalari yuboriladi. Kompyuterning GPS joylashuvi olinmaydi.
   **Ob-havo → O‘chirish** so‘rovlarni to‘xtatadi.
@@ -117,7 +118,7 @@ Glassify yozuvini olib tashlaydi.
 1. Avtomatik ishga tushishni o‘chiring.
 2. **Sozlamalar → Glassifydan chiqish** ni bosing.
 3. Dastur papkasini o‘chiring. Sozlamalar ham kerak bo‘lmasa,
-   `prefs.json` faylini alohida o‘chiring.
+   `%LOCALAPPDATA%\Glassify` papkasini ham o‘chiring.
 
 ## Manbadan yig‘ish
 
@@ -156,9 +157,25 @@ Kod/
     win/            Windows oynalari, tizim, audio va pleyer
 ```
 
+## O‘zgarishlar
+
+**2.0.1**
+- `prefs.json` buzilsa, sozlamalar o‘chib ketmaydi: fayl `prefs.broken.json`
+  nomi bilan chetga olinadi va oxirgi yaxshi nusxa (`prefs.bak`) tiklanadi.
+  Saqlashda fayl diskka to‘liq yozilib, keyin almashtiriladi.
+- Vazifalar dispetcherida o‘chirilgan avtostart Sozlamalarda ham o‘chiq ko‘rinadi.
+  Sozlamalardan qayta yoqsangiz, dispetcherdagi taqiq ham olib tashlanadi.
+- Tezkor tugmani boshqa dastur band qilgan bo‘lsa, Glassify buni aytadi va
+  menyuda o‘sha tugmani ko‘rsatmaydi.
+- Tugmalar ustida sichqoncha ko‘rsatkichi endi miltillamaydi.
+- Panelning bo‘sh joyida o‘ng tugma menyusini yopganda panel ochiq qoladi.
+
+**2.0**
+- Birinchi ochiq versiya.
+
 ## Holati
 
-Mantiq va chizish sinovlari Linux muhitida o‘tgan: 12 ta sinov, 112 ta panel
+Mantiq va chizish sinovlari Linux muhitida o‘tgan: 13 ta sinov, 112 ta panel
 ko‘rinishi ([Kod/SINOV.txt](Kod/SINOV.txt)). Haqiqiy Windows kompyuterida
 ishga tushish, tezlik va tizim integratsiyalari hali to‘liq tekshirilmagan.
 Xato topsangiz, [Issues](https://github.com/mirodiljon/glassify/issues)

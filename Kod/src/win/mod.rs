@@ -60,6 +60,8 @@ struct Desktop {
     light_request: usize,
     paper_request: usize,
     surrogate: Option<u16>,
+    // Hotkeys that another program already holds: Space, D, F.
+    busy: [bool; 3],
 }
 fn copy_text(dest: &mut [u16], v: &str) {
     dest.fill(0);
@@ -301,10 +303,17 @@ impl Desktop {
     }
     unsafe fn menu(&mut self) {
         let menu = CreatePopupMenu();
+        // A shortcut that failed to register is not advertised.
+        let key =
+            |name: &'static str, long: &'static str, busy: bool| if busy { name } else { long };
         for (i, name) in [
-            "Asosiy panel   ·   Ctrl+Alt+D",
-            "Ilovalar   ·   Ctrl+Alt+Space",
-            "Fokus   ·   Ctrl+Alt+F",
+            key(
+                "Asosiy panel",
+                "Asosiy panel   ·   Ctrl+Alt+D",
+                self.busy[1],
+            ),
+            key("Ilovalar", "Ilovalar   ·   Ctrl+Alt+Space", self.busy[0]),
+            key("Fokus", "Fokus   ·   Ctrl+Alt+F", self.busy[2]),
             "Boshqaruv",
             "Sozlamalar",
             "Mavzular",
@@ -332,7 +341,13 @@ impl Desktop {
         );
         DestroyMenu(menu);
         PostMessageW(self.host, WM_NULL, 0, 0);
-        if answer == 7 {
+        let fg = GetForegroundWindow();
+        let ours = fg == self.host || fg == self.pop();
+        if answer == 0 && self.m.page != Page::Closed && ours {
+            // The menu took focus from the open panel. Give it back, so the
+            // deactivation queued meanwhile does not close the panel.
+            self.focus = true;
+        } else if answer == 7 {
             self.stop = true
         } else if (1..=6).contains(&answer) {
             self.open(
@@ -628,14 +643,16 @@ impl Desktop {
                     dwHoverTime: 0,
                 };
                 TrackMouseEvent(&mut t);
-                SetCursor(LoadCursorW(
+                let cursor = LoadCursorW(
                     null_mut(),
                     match hit.a {
                         Act::Idle => IDC_ARROW,
                         Act::Input => IDC_IBEAM,
                         _ => IDC_HAND,
                     },
-                ));
+                );
+                CURSOR.store(cursor, std::sync::atomic::Ordering::Relaxed);
+                SetCursor(cursor);
                 if let Some((who, h)) = self.pressed {
                     if id == who {
                         let val = h.value(x);
@@ -651,7 +668,10 @@ impl Desktop {
                 }
                 self.layers[id].hover(hit.a, self.ms);
             }
-            WM_MOUSELEAVE => self.layers[id].hover(Act::Idle, self.ms),
+            WM_MOUSELEAVE => {
+                CURSOR.store(null_mut(), std::sync::atomic::Ordering::Relaxed);
+                self.layers[id].hover(Act::Idle, self.ms)
+            }
             WM_LBUTTONDOWN => {
                 SetCapture(hw);
                 self.pressed = Some((id, hit));
@@ -848,14 +868,19 @@ pub fn run() {
             light_request: 0,
             paper_request: 0,
             surrogate: None,
+            busy: [false; 3],
         };
         for (i, k) in [VK_SPACE, 68, 70].iter().enumerate() {
-            RegisterHotKey(
+            d.busy[i] = RegisterHotKey(
                 host,
                 (i + 1) as i32,
                 MOD_CONTROL | MOD_ALT | MOD_NOREPEAT,
                 *k as u32,
-            );
+            ) == 0;
+        }
+        if d.busy[1] {
+            copy_text(&mut d.tray.szTip, "Glassify");
+            Shell_NotifyIconW(NIM_MODIFY, &d.tray);
         }
         d.start_scan();
         d.paper();
@@ -864,7 +889,32 @@ pub fn run() {
         if !login {
             d.open(Page::Home);
         }
-        if fail {
+        let taken: Vec<&str> = ["Space", "D", "F"]
+            .iter()
+            .zip(d.busy)
+            .filter(|(_, b)| *b)
+            .map(|(k, _)| *k)
+            .collect();
+        if !taken.is_empty() {
+            let text = format!(
+                "Ctrl + Alt + {} boshqa dastur band qilgan. Panellarni soat yonidagi belgidan oching.",
+                taken.join(", ")
+            );
+            if login {
+                // No panel opens at sign-in, so say it in a Windows notification.
+                let mut tr = d.tray;
+                tr.uFlags = NIF_INFO;
+                tr.dwInfoFlags = NIIF_WARNING;
+                copy_text(&mut tr.szInfoTitle, "Glassify");
+                copy_text(&mut tr.szInfo, &text);
+                Shell_NotifyIconW(NIM_MODIFY, &tr);
+            } else {
+                d.m.tell(
+                    &format!("Ctrl + Alt + {} boshqa dasturda band", taken.join(", ")),
+                    0,
+                );
+            }
+        } else if fail {
             d.m.tell("Avtomatik ishga tushish sozlanmadi", 0);
         }
         d.save();

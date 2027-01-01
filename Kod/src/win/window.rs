@@ -8,12 +8,25 @@ pub type Event = (HWND, u32, usize, isize);
 // WndProc never borrows the UI state. Modal dialogs and synchronous native messages
 // may reenter it while the main loop is rendering.
 thread_local! {static QUEUE:RefCell<Vec<Event>>=const {RefCell::new(Vec::new())};}
+// The cursor chosen for the last hit test. WM_SETCURSOR reuses it, so Windows
+// does not reset it to the class arrow on every move.
+pub static CURSOR: std::sync::atomic::AtomicPtr<c_void> =
+    std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
 pub fn events() -> Vec<Event> {
     QUEUE.with(|q| std::mem::take(&mut *q.borrow_mut()))
 }
 pub unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize {
     match msg {
         WM_ERASEBKGND => return 1,
+        WM_SETCURSOR if (lp & 0xffff) as u32 == HTCLIENT => {
+            let c = CURSOR.load(std::sync::atomic::Ordering::Relaxed);
+            SetCursor(if c.is_null() {
+                LoadCursorW(null_mut(), IDC_ARROW)
+            } else {
+                c
+            });
+            return 1;
+        }
         WM_MOUSEACTIVATE => {
             return if GetWindowLongW(h, GWL_EXSTYLE) as u32 & WS_EX_NOACTIVATE != 0 {
                 MA_NOACTIVATE

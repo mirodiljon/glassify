@@ -27,7 +27,28 @@ pub fn storage() -> PathBuf {
         .join("prefs.json")
 }
 const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+// Task Manager and Settings -> Apps -> Startup keep the Run value and mark it as
+// disabled here instead. An odd first byte means "disabled".
+unsafe fn startup_disabled() -> bool {
+    let mut buf = [0u8; 64];
+    let mut len = buf.len() as u32;
+    RegGetValueW(
+        HKEY_CURRENT_USER,
+        wide(APPROVED).as_ptr(),
+        wide("Glassify").as_ptr(),
+        RRF_RT_REG_BINARY,
+        null_mut(),
+        buf.as_mut_ptr().cast(),
+        &mut len,
+    ) == 0
+        && len > 0
+        && buf[0] & 1 == 1
+}
 pub unsafe fn startup_state() -> Option<String> {
+    if startup_disabled() {
+        return None;
+    }
     let mut buf = [0u16; 1024];
     let mut len = 2048;
     let status = RegGetValueW(
@@ -48,6 +69,8 @@ pub unsafe fn startup_state() -> Option<String> {
 pub unsafe fn set_startup(on: bool) -> bool {
     let key = wide(KEY);
     let name = wide("Glassify");
+    // Turning it on or off here clears a "disabled" mark left by Task Manager.
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, wide(APPROVED).as_ptr(), name.as_ptr());
     if !on {
         let result = RegDeleteKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr());
         return result == 0 || result == 2;

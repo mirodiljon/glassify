@@ -251,3 +251,29 @@ fn modes() {
     m.p.dock = false;
     assert!(layout(&m, DOCK, 1366, 768, 1.).is_none());
 }
+#[test]
+fn damaged_settings_keep_the_last_good_copy() {
+    let dir = std::env::temp_dir().join(format!("glassify-{}-broken", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("prefs.json");
+    let mut p = Prefs {
+        focus: 45,
+        ..Prefs::default()
+    };
+    p.save(&path).unwrap();
+    p.focus = 50;
+    p.save(&path).unwrap();
+    // A power cut leaves half a file behind.
+    std::fs::write(&path, b"{\"focus\": 5").unwrap();
+    let (back, first) = Prefs::load(&path);
+    assert_eq!(back.focus, 45);
+    assert!(!first);
+    assert!(path.with_extension("broken.json").exists());
+    // With no good copy at all it is still not a first start, so autostart
+    // is not switched back on.
+    std::fs::remove_file(path.with_extension("bak")).unwrap();
+    std::fs::write(&path, b"garbage").unwrap();
+    let (_, first) = Prefs::load(&path);
+    assert!(!first);
+    std::fs::remove_dir_all(dir).unwrap();
+}

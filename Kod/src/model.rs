@@ -142,12 +142,25 @@ impl Prefs {
         p.tidy();
         p
     }
+    fn read(path: &Path) -> Option<Self> {
+        let s = fs::read(path).ok()?;
+        let mut p = serde_json::from_slice::<Self>(&s).ok()?;
+        p.tidy();
+        Some(p)
+    }
     pub fn load(path: &Path) -> (Self, bool) {
-        if let Ok(s) = fs::read(path) {
-            if let Ok(mut p) = serde_json::from_slice::<Self>(&s) {
-                p.tidy();
-                return (p, false);
-            }
+        if let Some(p) = Self::read(path) {
+            return (p, false);
+        }
+        // A damaged prefs.json is moved aside, never overwritten, and the last
+        // good copy is used instead, so tasks and pins survive a power cut.
+        let existed = path.exists();
+        if existed {
+            let _ = fs::rename(path, path.with_extension("broken.json"));
+        }
+        let backup = path.with_extension("bak");
+        if let Some(p) = Self::read(&backup) {
+            return (p, false);
         }
         let old = path
             .parent()
@@ -159,7 +172,7 @@ impl Prefs {
             fs::read_to_string(old)
                 .map(|s| Self::migrate(&s))
                 .unwrap_or_default(),
-            !path.exists(),
+            !existed,
         )
     }
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
@@ -167,7 +180,17 @@ impl Prefs {
             fs::create_dir_all(root)?;
         }
         let tmp = path.with_extension("new");
-        fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
+        {
+            use std::io::Write;
+            let mut f = fs::File::create(&tmp)?;
+            f.write_all(&serde_json::to_vec_pretty(self)?)?;
+            // Flush to disk before the rename, so a power cut cannot leave a
+            // truncated prefs.json behind.
+            f.sync_all()?;
+        }
+        if Self::read(path).is_some() {
+            let _ = fs::copy(path, path.with_extension("bak"));
+        }
         fs::rename(tmp, path)
     }
 }
