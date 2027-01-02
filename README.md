@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/mirodiljon/glassify/releases/latest"><b>⬇ Yuklab olish (Windows x64)</b></a>
+  <a href="https://github.com/mirodiljon/glassify/raw/main/yuklab-olish/Glassify_Windows_x64.zip"><b>⬇ Yuklab olish (Windows x64, ZIP)</b></a>
 </p>
 
 ![Glassify asosiy paneli](docs/ekran/asosiy.jpg)
@@ -82,8 +82,8 @@ tugma bilan bosing va menyudan kerakli panelni tanlang.
 
 ## Yuklab olish va ishga tushirish
 
-1. [Relizlar sahifasidan](https://github.com/mirodiljon/glassify/releases/latest)
-   `Glassify_Windows_x64.zip` faylini yuklab oling.
+1. [Glassify_Windows_x64.zip](https://github.com/mirodiljon/glassify/raw/main/yuklab-olish/Glassify_Windows_x64.zip) faylini yuklab oling. U
+   [yuklab-olish](yuklab-olish) papkasida turadi.
 2. ZIP ni to‘liq chiqaring va `Glassify` papkasini doimiy joyga, masalan
    Hujjatlar papkasiga ko‘chiring. EXE ni arxiv ichidan ishga tushirmang.
 3. `Glassify.exe` ni ikki marta bosing. Oldingi Oqim ishlayotgan bo‘lsa, avval
