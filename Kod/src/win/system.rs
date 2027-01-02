@@ -21,10 +21,86 @@ use windows_sys::Win32::{
 pub fn app_path() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
 }
+// True when the EXE runs from the temp copy that Explorer makes of a ZIP.
+pub fn from_temp() -> bool {
+    let exe = app_path().to_string_lossy().to_lowercase();
+    let tmp = std::env::temp_dir().to_string_lossy().to_lowercase();
+    // The temp path can come back in short 8.3 form, so also look for the
+    // usual folder name.
+    exe.contains("\\appdata\\local\\temp\\")
+        || (!tmp.is_empty() && exe.starts_with(tmp.trim_end_matches('\\')))
+}
 pub fn storage() -> PathBuf {
-    PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_default())
+    // Without LOCALAPPDATA a relative path would land in System32 at sign-in.
+    std::env::var_os("LOCALAPPDATA")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("USERPROFILE").map(|u| PathBuf::from(u).join("AppData").join("Local"))
+        })
+        .unwrap_or_else(std::env::temp_dir)
         .join("Glassify")
         .join("prefs.json")
+}
+// If Glassify ever crashes, write what happened to xato.log next to prefs.json
+// and start it again quietly. A copy that was itself restarted and crashes again
+// within 30 seconds is not restarted, so a fault cannot loop forever.
+// The controller window, so a crash can take its tray icon down.
+pub static HOST_WINDOW: std::sync::atomic::AtomicPtr<std::ffi::c_void> =
+    std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+pub fn keep_alive(restarted: bool) {
+    let started = std::time::Instant::now();
+    std::panic::set_hook(Box::new(move |info| {
+        let log = storage().with_file_name("xato.log");
+        if let Some(dir) = log.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        let old = fs::read_to_string(&log).unwrap_or_default();
+        let mut lines: Vec<&str> = old.lines().collect();
+        let start = lines.len().saturating_sub(49);
+        lines.drain(..start);
+        let mut d = unsafe { zeroed::<SYSTEMTIME>() };
+        unsafe { GetLocalTime(&mut d) };
+        let text = info.to_string().replace(['\r', '\n'], " | ");
+        let entry = format!(
+            "{:04}-{:02}-{:02} {:02}:{:02}:{:02}  Glassify {}  {}",
+            d.wYear,
+            d.wMonth,
+            d.wDay,
+            d.wHour,
+            d.wMinute,
+            d.wSecond,
+            env!("CARGO_PKG_VERSION"),
+            text
+        );
+        lines.push(&entry);
+        let _ = fs::write(&log, lines.join("\r\n") + "\r\n");
+        unsafe {
+            let host = HOST_WINDOW.load(std::sync::atomic::Ordering::Relaxed);
+            if !host.is_null() {
+                let mut tray = zeroed::<NOTIFYICONDATAW>();
+                tray.cbSize = size_of::<NOTIFYICONDATAW>() as u32;
+                tray.hWnd = host;
+                tray.uID = 1;
+                Shell_NotifyIconW(NIM_DELETE, &tray);
+            }
+        }
+        if !(restarted && started.elapsed().as_secs() < 30) {
+            if let Ok(exe) = std::env::current_exe() {
+                let _ = std::process::Command::new(exe)
+                    .args(["--login", "--restart"])
+                    .spawn();
+            }
+        }
+        // End at once, so no error dialog holds this copy open and the new copy
+        // can start.
+        unsafe {
+            windows_sys::Win32::System::Threading::TerminateProcess(
+                windows_sys::Win32::System::Threading::GetCurrentProcess(),
+                3,
+            )
+        };
+    }));
 }
 const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
@@ -363,6 +439,9 @@ pub unsafe fn wallpaper() -> Option<image::RgbImage> {
     })
 }
 pub unsafe fn shell_open(t: &str, arg: Option<&str>) -> bool {
+    shell_run(t, arg, SW_SHOWNORMAL)
+}
+unsafe fn shell_run(t: &str, arg: Option<&str>, show: SHOW_WINDOW_CMD) -> bool {
     let t = wide(t);
     let arg = arg.map(wide);
     (ShellExecuteW(
@@ -371,7 +450,7 @@ pub unsafe fn shell_open(t: &str, arg: Option<&str>) -> bool {
         t.as_ptr(),
         arg.as_ref().map_or(null(), |a| a.as_ptr()),
         null(),
-        SW_SHOWNORMAL,
+        show,
     ) as isize)
         > 32
 }
@@ -428,9 +507,11 @@ pub unsafe fn power(i: usize) -> bool {
         0 => LockWorkStation() != 0,
         1 => ExitWindowsEx(EWX_LOGOFF, 0) != 0,
         2 => SetSuspendState(0, 0, 0) != 0,
-        3 | 4 => shell_open(
+        // Hidden, so no black console window flashes before the restart.
+        3 | 4 => shell_run(
             &sys("shutdown.exe"),
             Some(if i == 3 { "/r /t 0" } else { "/s /t 0" }),
+            SW_HIDE,
         ),
         _ => false,
     }

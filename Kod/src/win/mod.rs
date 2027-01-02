@@ -24,6 +24,7 @@ use std::{
 };
 use window::*;
 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+use windows_sys::Win32::UI::Accessibility::{SetWinEventHook, UnhookWinEvent};
 use windows_sys::Win32::{
     Media::{timeBeginPeriod, timeEndPeriod},
     System::{DataExchange::*, Memory::*},
@@ -62,6 +63,8 @@ struct Desktop {
     surrogate: Option<u16>,
     // Hotkeys that another program already holds: Space, D, F.
     busy: [bool; 3],
+    // False until the tray icon is added; retried while Explorer starts up.
+    tray_ok: bool,
 }
 fn copy_text(dest: &mut [u16], v: &str) {
     dest.fill(0);
@@ -70,6 +73,7 @@ fn copy_text(dest: &mut [u16], v: &str) {
         *p = c
     }
 }
+const QUIT_ASK: &str = "Glassify butunlay yopilsinmi?\nPanellar va vidjetlar ekrandan yo‘qoladi. Faqat panelni yopish uchun Esc tugmasini yoki panel tashqarisini bosing.";
 unsafe fn message(owner: HWND, s: &str, ask: bool) -> bool {
     let kind = if ask {
         MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2
@@ -211,6 +215,14 @@ impl Desktop {
             l.raise |= raise;
         }
     }
+    fn raise_widgets(&mut self) {
+        for (i, l) in self.layers.iter_mut().enumerate() {
+            if i != POP && l.shown {
+                l.raise = true;
+                l.dirty = true;
+            }
+        }
+    }
     fn pop(&self) -> HWND {
         self.layers[POP].h
     }
@@ -255,6 +267,9 @@ impl Desktop {
         self.layers[RIGHT].dirty = true;
     }
     unsafe fn tick(&mut self) {
+        if !self.tray_ok && self.ms / 1000 % 5 == 0 {
+            self.tray_ok = Shell_NotifyIconW(NIM_ADD, &self.tray) != 0;
+        }
         let was = self.m.now;
         self.m.now = system::time();
         if was.min != self.m.now.min || was.h != self.m.now.h {
@@ -348,7 +363,9 @@ impl Desktop {
             // deactivation queued meanwhile does not close the panel.
             self.focus = true;
         } else if answer == 7 {
-            self.stop = true
+            if message(null_mut(), QUIT_ASK, true) {
+                self.stop = true
+            }
         } else if (1..=6).contains(&answer) {
             self.open(
                 [
@@ -377,7 +394,9 @@ impl Desktop {
                 return;
             }
             Quit => {
-                self.stop = true;
+                if message(pop, QUIT_ASK, true) {
+                    self.stop = true;
+                }
                 return;
             }
             Run(i) => {
@@ -558,10 +577,20 @@ impl Desktop {
     }
     unsafe fn event(&mut self, (hw, msg, wp, lp): Event) {
         if msg == self.traymsg && hw == self.host {
-            Shell_NotifyIconW(NIM_ADD, &self.tray);
+            self.tray_ok = Shell_NotifyIconW(NIM_ADD, &self.tray) != 0;
+            // Explorer restarted: put the widgets back in front of the new desktop.
+            self.raise_widgets();
             return;
         }
         match msg {
+            FOREGROUND => {
+                // Win+D and clicks on the wallpaper bring the desktop to the front,
+                // which would cover the bars and the widget. Show them on top of it.
+                if is_desktop(wp as HWND) {
+                    self.raise_widgets();
+                }
+                return;
+            }
             TRAY => {
                 match lp as u32 {
                     WM_RBUTTONUP => self.menu(),
@@ -594,7 +623,11 @@ impl Desktop {
                 return;
             }
             WM_CLOSE if hw == self.host => {
-                self.stop = true;
+                // Alt+F4 on the hidden controller must not end Glassify. Only
+                // "Glassifydan chiqish" in the menu or in Settings does that.
+                if self.m.page != Page::Closed {
+                    self.open(Page::Closed);
+                }
                 return;
             }
             _ => {}
@@ -786,8 +819,23 @@ impl Desktop {
 }
 pub fn run() {
     unsafe {
-        let login = std::env::args_os().any(|a| a == "--login");
-        let one = CreateMutexW(null(), 0, wide("Local\\Glassify.Desktop.v2").as_ptr());
+        let restart = std::env::args_os().any(|a| a == "--restart");
+        // A restart after a crash starts quietly, like a start at sign-in.
+        let login = restart || std::env::args_os().any(|a| a == "--login");
+        system::keep_alive(restart);
+        let name = wide("Local\\Glassify.Desktop.v2");
+        let mut one = CreateMutexW(null(), 0, name.as_ptr());
+        if restart {
+            // Wait until the crashed copy has fully closed.
+            for _ in 0..40 {
+                if one.is_null() || GetLastError() != ERROR_ALREADY_EXISTS {
+                    break;
+                }
+                CloseHandle(one);
+                Sleep(250);
+                one = CreateMutexW(null(), 0, name.as_ptr());
+            }
+        }
         if !one.is_null() && GetLastError() == ERROR_ALREADY_EXISTS {
             if !login {
                 let other = FindWindowW(wide(HOST).as_ptr(), null());
@@ -809,6 +857,7 @@ pub fn run() {
             return;
         }
         let host = create(HOST, inst, true, false);
+        system::HOST_WINDOW.store(host, std::sync::atomic::Ordering::Relaxed);
         let layers: Vec<_> = (0..6)
             .map(|i| Layer::new(create(VIEW, inst, false, i == POP)))
             .collect();
@@ -824,7 +873,7 @@ pub fn run() {
         tray.uFlags = NIF_MESSAGE | NIF_TIP | NIF_ICON;
         tray.hIcon = icon;
         copy_text(&mut tray.szTip, "Glassify  ·  Ctrl + Alt + D");
-        Shell_NotifyIconW(NIM_ADD, &tray);
+        let tray_ok = Shell_NotifyIconW(NIM_ADD, &tray) != 0;
         let (mut prefs, first) = Prefs::load(&system::storage());
         let current = system::startup_state();
         let target = login_value(&system::app_path().to_string_lossy());
@@ -869,6 +918,7 @@ pub fn run() {
             paper_request: 0,
             surrogate: None,
             busy: [false; 3],
+            tray_ok,
         };
         for (i, k) in [VK_SPACE, 68, 70].iter().enumerate() {
             d.busy[i] = RegisterHotKey(
@@ -917,8 +967,29 @@ pub fn run() {
         } else if fail {
             d.m.tell("Avtomatik ishga tushish sozlanmadi", 0);
         }
+        if !login && system::from_temp() {
+            // Run from inside the ZIP: Windows deletes that copy later, and the
+            // sign-in entry then points at nothing.
+            message(
+                null_mut(),
+                "Glassify ZIP arxiv ichidan ochildi. Windows bu nusxani keyinroq o‘chiradi, shunda kompyuter yoqilganda Glassify ishga tushmaydi.\n\nArxivni o‘ng tugma bilan bosib “Extract All” (Hammasini chiqarish) ni tanlang va Glassify.exe ni chiqarilgan papkadan oching.",
+                false,
+            );
+        }
         d.save();
+        let hook = SetWinEventHook(
+            EVENT_SYSTEM_FOREGROUND,
+            EVENT_SYSTEM_FOREGROUND,
+            null_mut(),
+            Some(foreground),
+            0,
+            0,
+            WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS,
+        );
         d.drive();
+        if !hook.is_null() {
+            UnhookWinEvent(hook);
+        }
         Shell_NotifyIconW(NIM_DELETE, &d.tray);
         for i in 1..=3 {
             UnregisterHotKey(host, i);

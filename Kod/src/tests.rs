@@ -277,3 +277,24 @@ fn damaged_settings_keep_the_last_good_copy() {
     assert!(!first);
     std::fs::remove_dir_all(dir).unwrap();
 }
+#[test]
+fn older_settings_turn_the_side_widget_on_once() {
+    let dir = std::env::temp_dir().join(format!("glassify-{}-older", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("prefs.json");
+    // Settings written by 2.0.x have no version and the widget switched off.
+    let mut old = serde_json::to_value(Prefs::default()).unwrap();
+    old.as_object_mut().unwrap().remove("ver");
+    old["widget"] = false.into();
+    old["focus"] = 40.into();
+    std::fs::write(&path, serde_json::to_vec(&old).unwrap()).unwrap();
+    let (mut p, _) = Prefs::load(&path);
+    assert!(p.widget);
+    assert_eq!(p.focus, 40);
+    // Switched off again by hand, it stays off.
+    p.widget = false;
+    p.save(&path).unwrap();
+    let (p, _) = Prefs::load(&path);
+    assert!(!p.widget);
+    std::fs::remove_dir_all(dir).unwrap();
+}

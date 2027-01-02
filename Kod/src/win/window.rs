@@ -1,9 +1,11 @@
 use super::*;
 use std::cell::RefCell;
 use std::ffi::c_void;
+use windows_sys::Win32::UI::Accessibility::HWINEVENTHOOK;
 pub const TRAY: u32 = WM_APP + 10;
 pub const WAKE: u32 = WM_APP + 11;
 pub const RESULT: u32 = WM_APP + 12;
+pub const FOREGROUND: u32 = WM_APP + 13;
 pub type Event = (HWND, u32, usize, isize);
 // WndProc never borrows the UI state. Modal dialogs and synchronous native messages
 // may reenter it while the main loop is rendering.
@@ -12,6 +14,27 @@ thread_local! {static QUEUE:RefCell<Vec<Event>>=const {RefCell::new(Vec::new())}
 // does not reset it to the class arrow on every move.
 pub static CURSOR: std::sync::atomic::AtomicPtr<c_void> =
     std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+// Called by Windows when another window comes to the front. Queued like any
+// other message, so the main loop can bring the widgets back after Win+D.
+pub unsafe extern "system" fn foreground(
+    _: HWINEVENTHOOK,
+    _: u32,
+    h: HWND,
+    object: i32,
+    _: i32,
+    _: u32,
+    _: u32,
+) {
+    if object == OBJID_WINDOW {
+        QUEUE.with(|q| q.borrow_mut().push((null_mut(), FOREGROUND, h as usize, 0)));
+    }
+}
+pub unsafe fn is_desktop(h: HWND) -> bool {
+    let mut name = [0u16; 32];
+    let n = GetClassNameW(h, name.as_mut_ptr(), name.len() as i32);
+    let name = String::from_utf16_lossy(&name[..n.max(0) as usize]);
+    name == "WorkerW" || name == "Progman"
+}
 pub fn events() -> Vec<Event> {
     QUEUE.with(|q| std::mem::take(&mut *q.borrow_mut()))
 }

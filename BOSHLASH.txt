@@ -1,4 +1,4 @@
-﻿GLASSIFY 2.0   /   Windows 10 va 11, x64   /   O‘zbekcha
+﻿GLASSIFY 2.1   /   Windows 10 va 11, x64   /   O‘zbekcha
 
 BIRINCHI ISHGA TUSHIRISH
 
@@ -44,6 +44,8 @@ SHISHA EFFEKTI
   ushbu tugmani o‘chiradi. Uni yana yoqish mumkin. Ochiq oynalar yozib olinmaydi.
 • “Doim yuqorida” ilova panellarini boshqa oynalar ustida saqlaydi. Yon vidjet
   bosh oyna yopilganda soat, CPU, RAM va disk ko‘rsatkichlarini ko‘rsatadi.
+  U standart holatda yoqilgan. Win + D bosilganda ham vidjetlar ish stolida
+  ko‘rinib turadi.
 • Sokin rejimida yuqori chap tugma qoladi. Standart rejimga qaytish uchun
   Glassify → Sokin → Standart ni bosing. O‘yin rejimi ixcham panel beradi.
 
@@ -85,7 +87,10 @@ xatoda 5 daqiqadan keyin qayta so‘raladi. Ob-havo → O‘chirish so‘rovlarn
 to‘xtatadi. Kompyuterning GPS koordinatalari olinmaydi.
 Open-Meteo · https://open-meteo.com/ · https://creativecommons.org/licenses/by/4.0/
 
-Dasturdan chiqish uchun Sozlamalar → Glassifydan chiqish ni bosing.
+Dasturdan chiqish uchun Sozlamalar → Glassifydan chiqish ni bosing va
+tasdiqlang. Alt + F4 faqat ochiq panelni yopadi. Kutilmagan xato bo‘lsa,
+Glassify o‘zi qayta ishga tushadi va xatoni %LOCALAPPDATA%\Glassify\xato.log
+fayliga yozadi.
 Olib tashlash uchun avval avtomatik ishga tushishni o‘chiring. Keyin
 Glassifydan chiqib, dastur papkasini olib tashlang. Shaxsiy sozlamalar
 va vazifalar ham kerak bo‘lmasa, prefs.json ni alohida o‘chirishingiz mumkin.

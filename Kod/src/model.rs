@@ -79,14 +79,19 @@ pub struct Prefs {
     pub startup: bool,
     pub pins: Vec<String>,
     pub tasks: Vec<(String, bool)>,
+    // Settings format. Files written before 2.1 have no value here and read as 0.
+    #[serde(default)]
+    pub ver: u32,
 }
+// 2.1 shows the side widget on the desktop by default.
+pub const PREFS_VER: u32 = 2;
 impl Default for Prefs {
     fn default() -> Self {
         Self {
             theme: 0,
             mode: 0,
             city: None,
-            widget: false,
+            widget: true,
             top: false,
             glass: 67,
             blur: 1,
@@ -99,6 +104,7 @@ impl Default for Prefs {
             startup: true,
             pins: BUILT[..4].iter().map(|v| v.0.into()).collect(),
             tasks: vec![],
+            ver: PREFS_VER,
         }
     }
 }
@@ -145,6 +151,11 @@ impl Prefs {
     fn read(path: &Path) -> Option<Self> {
         let s = fs::read(path).ok()?;
         let mut p = serde_json::from_slice::<Self>(&s).ok()?;
+        if p.ver < PREFS_VER {
+            // Older versions hid the widget unless it was switched on.
+            p.widget = true;
+            p.ver = PREFS_VER;
+        }
         p.tidy();
         Some(p)
     }

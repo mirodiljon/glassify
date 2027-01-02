@@ -16,7 +16,7 @@ cargo test --release --locked --target x86_64-pc-windows-gnu
 
 Natija target/x86_64-pc-windows-gnu/release/glassify.exe fayliga yoziladi.
 Fonlar papkasini ilova yoniga qo‘ying. Bog‘liqliklar Cargo.lock da belgilangan.
-Tayyor EXE ni GitHub relizlaridan yuklab olish mumkin, uni ishga tushirishga Rust kerak emas.
+Tayyor EXE repodagi yuklab-olish papkasida turadi, uni ishga tushirishga Rust kerak emas.
 
 ## Tuzilishi
 

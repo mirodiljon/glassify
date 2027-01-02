@@ -108,6 +108,9 @@ Glassify yozuvini olib tashlaydi.
 - Sozlamalar, mahkamlangan ilovalar va vazifalar faqat shu kompyuterda,
   `%LOCALAPPDATA%\Glassify\prefs.json` faylida oddiy matn ko‘rinishida saqlanadi.
   Yonida oldingi saqlashning zaxira nusxasi `prefs.bak` turadi.
+- Kutilmagan xato bo‘lsa, uning qisqa tavsifi o‘sha papkadagi `xato.log` ga
+  yoziladi. Xatoni tuzatishda yordam berish uchun shu faylni yuborishingiz
+  mumkin.
 - Shahar tanlangan bo‘lsa, Open-Meteo xizmatiga faqat shahar markazining
   taxminiy koordinatalari yuboriladi. Kompyuterning GPS joylashuvi olinmaydi.
   **Ob-havo → O‘chirish** so‘rovlarni to‘xtatadi.
@@ -116,7 +119,7 @@ Glassify yozuvini olib tashlaydi.
 ## Olib tashlash
 
 1. Avtomatik ishga tushishni o‘chiring.
-2. **Sozlamalar → Glassifydan chiqish** ni bosing.
+2. **Sozlamalar → Glassifydan chiqish** ni bosing va chiqishni tasdiqlang.
 3. Dastur papkasini o‘chiring. Sozlamalar ham kerak bo‘lmasa,
    `%LOCALAPPDATA%\Glassify` papkasini ham o‘chiring.
 
@@ -159,6 +162,21 @@ Kod/
 
 ## O‘zgarishlar
 
+**2.1.0**
+- Vidjetlar ish stolida doim ko‘rinib turadi: Win + D bosilganda yoki ish
+  stoliga bosilganda panellar va yon vidjet ish stoli ustiga qaytadi.
+- Yon vidjet endi standart holatda yoqilgan. Oldingi versiyadan o‘tganda u bir
+  marta yoqiladi, keyin uni Sozlamalardan o‘chirib qo‘ysangiz, o‘chiq qoladi.
+- Glassify tasodifan yopilmaydi: “Glassifydan chiqish” endi tasdiq so‘raydi,
+  Alt + F4 esa faqat ochiq panelni yopadi.
+- Kutilmagan xato bo‘lsa, Glassify o‘zi qayta ishga tushadi va xato haqida
+  `%LOCALAPPDATA%\Glassify\xato.log` fayliga yozib qo‘yadi.
+- Windows yuklanayotganda soat yonidagi belgi qo‘shilmay qolsa, Glassify uni
+  qayta qo‘shadi.
+- EXE ZIP arxiv ichidan ochilsa, Glassify arxivni chiqarib olishni eslatadi.
+  Aks holda Windows u nusxani o‘chirib, avtostart ishlamay qolardi.
+- Kompyuterni qayta yuklash yoki o‘chirishda qora oyna ko‘rinmaydi.
+
 **2.0.1**
 - `prefs.json` buzilsa, sozlamalar o‘chib ketmaydi: fayl `prefs.broken.json`
   nomi bilan chetga olinadi va oxirgi yaxshi nusxa (`prefs.bak`) tiklanadi.
@@ -175,7 +193,7 @@ Kod/
 
 ## Holati
 
-Mantiq va chizish sinovlari Linux muhitida o‘tgan: 13 ta sinov, 112 ta panel
+Mantiq va chizish sinovlari Linux muhitida o‘tgan: 14 ta sinov, 112 ta panel
 ko‘rinishi ([Kod/SINOV.txt](Kod/SINOV.txt)). Haqiqiy Windows kompyuterida
 ishga tushish, tezlik va tizim integratsiyalari hali to‘liq tekshirilmagan.
 Xato topsangiz, [Issues](https://github.com/mirodiljon/glassify/issues)
